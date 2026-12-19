@@ -96,10 +96,10 @@
       <button class="clear-btn" onclick="clearChat()">Clear</button>
     </div>
     <div class="messages" id="messages">
-      <div class="msg bot">হাই! আমি তোমার AI Mentor। কী জানতে চাও?</div>
+      <div class="msg bot">Hey! I am your AI Mentor। How can I help you?</div>
     </div>
     <form class="input-row" onsubmit="sendMessage(event)">
-      <input type="text" id="msgInput" placeholder="মেসেজ লেখো..." autocomplete="off" />
+      <input type="text" id="msgInput" placeholder="messages..." autocomplete="off" />
       <button type="submit" class="send-btn">Send</button>
     </form>
   </div>
@@ -141,7 +141,7 @@
 
     async function clearChat() {
       await fetch("/clear", { method: "POST" });
-      messagesEl.innerHTML = `<div class="msg bot">চ্যাট ক্লিয়ার হয়েছে! নতুন করে শুরু করো।</div>`;
+      messagesEl.innerHTML = `<div class="msg bot">Chat has been cleared. Start new conversation</div>`;
     }
   </script>
 </body>
