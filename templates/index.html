@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Mentor Chatbot</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #09090b;
+      color: #e4e4e7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding: 16px;
+    }
+    .chat-box {
+      width: 100%;
+      max-width: 720px;
+      height: 90vh;
+      background: rgba(18, 18, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .top-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .top-bar h2 { font-size: 1.05rem; font-weight: 600; }
+    .clear-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #a1a1aa;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .msg {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .user { align-self: flex-end; background: #2563eb; color: #fff; }
+    .bot { align-self: flex-start; background: #18181f; border: 1px solid rgba(255, 255, 255, 0.06); }
+    .input-row {
+      padding: 14px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      background: #111116;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 10px;
+      outline: none;
+    }
+    input:focus { border-color: #3b82f6; }
+    button.send-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      padding: 0 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    button.send-btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="chat-box">
+    <div class="top-bar">
+      <h2>AI Mentor Chatbot</h2>
+      <button class="clear-btn" onclick="clearChat()">Clear</button>
+    </div>
+    <div class="messages" id="messages">
+      <div class="msg bot">হাই! আমি তোমার AI Mentor। কী জানতে চাও?</div>
+    </div>
+    <form class="input-row" onsubmit="sendMessage(event)">
+      <input type="text" id="msgInput" placeholder="মেসেজ লেখো..." autocomplete="off" />
+      <button type="submit" class="send-btn">Send</button>
+    </form>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("msgInput");
+
+    function addMsg(text, role) {
+      const el = document.createElement("div");
+      el.className = `msg ${role}`;
+      el.textContent = text;
+      messagesEl.appendChild(el);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return el;
+    }
+
+    async function sendMessage(e) {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+
+      addMsg(text, "user");
+      inputEl.value = "";
+      const loading = addMsg("Thinking...", "bot");
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text }),
+        });
+        const data = await res.json();
+        loading.textContent = res.ok ? data.reply : `Error: ${data.detail}`;
+      } catch {
+        loading.textContent = "Server error. Check terminal.";
+      }
+    }
+
+    async function clearChat() {
+      await fetch("/clear", { method: "POST" });
+      messagesEl.innerHTML = `<div class="msg bot">চ্যাট ক্লিয়ার হয়েছে! নতুন করে শুরু করো।</div>`;
+    }
+  </script>
+</body>
+</html>
