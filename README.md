@@ -1,5 +1,5 @@
 ```
-# AI Mentor Chatbot
+## AI Mentor Chatbot
 
 A lightweight, dark-mode conversational AI chatbot built with **FastAPI**, **Google Gemini API (`google-genai`)**, and vanilla HTML/CSS/JS. It supports multi-turn conversation history, custom system instructions, error handling, and one-click chat resets.
 
